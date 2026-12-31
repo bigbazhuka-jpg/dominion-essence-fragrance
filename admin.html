@@ -22,6 +22,7 @@ button{background:#d4af37;color:#111;border:0;font-weight:bold;cursor:pointer}
   <input id="email" type="email" placeholder="Admin email" required>
   <input id="password" type="password" placeholder="Password" required>
   <button>Login</button>
+  <button type="button" id="forgotBtn" style="background:none;color:#d4af37;text-decoration:underline">Forgot Password?</button>
   <p id="loginMsg"></p>
 </form>
 
@@ -129,6 +130,19 @@ document.getElementById('addProduct').onclick=async()=>{
   if(!error)loadProducts();
 };
 loadProducts();
+document.getElementById('forgotBtn').onclick=async()=>{
+const email=document.getElementById('email').value.trim();
+const msg=document.getElementById('loginMsg');
+if(!email){msg.textContent='Enter your admin Gmail first';return;}
+const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:'https://dominion-essence.vercel.app/admin.html'});
+msg.textContent=error?error.message:'Check your Gmail for reset link';
+};
+db.auth.onAuthStateChange(async(event)=>{
+if(event==='PASSWORD_RECOVERY'){
+const np=prompt('Enter new password');
+if(np){const {error}=await db.auth.updateUser({password:np});alert(error?error.message:'Password changed, login now');}
+}
+});  
 </script>
 </body>
 </html>
