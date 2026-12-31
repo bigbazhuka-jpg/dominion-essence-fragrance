@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin | Dominion Essence</title>
+<style>
+body{font-family:Arial,sans-serif;background:#0b0b0b;color:#fff;max-width:850px;margin:auto;padding:25px}
+h1,h2{color:#d4af37;text-align:center}
+input,textarea,button{width:100%;padding:12px;margin:7px 0;box-sizing:border-box}
+button{background:#d4af37;color:#111;border:0;font-weight:bold;cursor:pointer}
+.card{background:#fff;color:#111;border-radius:14px;padding:16px;margin:16px 0}
+.card img{width:80px;height:80px;object-fit:cover;border-radius:50%}
+.row{display:flex;gap:10px}.row button{flex:1}
+.delete{background:#c0392b;color:#fff}.pending{color:#c0392b;font-weight:bold}.approved{color:green;font-weight:bold}
+</style>
+</head>
+<body>
+<h1>Review Admin</h1>
+
+<form id="loginForm">
+  <input id="email" type="email" placeholder="Admin email" required>
+  <input id="password" type="password" placeholder="Password" required>
+  <button>Login</button>
+  <p id="loginMsg"></p>
+</form>
+
+<div id="panel" style="display:none">
+  <button id="logout">Logout</button>
+  <h2>All Reviews</h2>
+  <div id="list"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const db = supabase.createClient(
+  'https://crycvdmpoqxfozwemmye.supabase.co',
+  'sb_publishable_QagyzYIfZ3l8GB4-f5iyww_gHCb95Wc'
+);
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+async function load(){
+  const {data,error}=await db.from('reviews').select('*, replies(*)').order('created_at',{ascending:false});
+  if(error){document.getElementById('list').textContent=error.message;return;}
+  document.getElementById('list').innerHTML=data.length?data.map(r=>`
+    <div class="card">
+      <img src="${esc(r.image_url)}">
+      <h3>${esc(r.name)}</h3>
+      <p>${esc(r.comment)}</p>
+      <p class="${esc(r.status)}">${esc(r.status).toUpperCase()}</p>
+      ${(r.replies||[]).map(x=>`<p><strong>Your reply:</strong> ${esc(x.message)}</p>`).join('')}
+      <div class="row">
+        ${r.status!=='approved'?`<button onclick="approve('${r.id}')">Approve</button>`:''}
+        <button class="delete" onclick="removeReview('${r.id}')">Delete</button>
+      </div>
+      <textarea id="reply-${r.id}" placeholder="Write a reply"></textarea>
+      <button onclick="reply('${r.id}')">Send Reply</button>
+    </div>`).join(''):'<p>No reviews yet.</p>';
+}
+window.approve=async id=>{await db.from('reviews').update({status:'approved'}).eq('id',id);load();};
+window.removeReview=async id=>{if(confirm('Delete this review?')){await db.from('reviews').delete().eq('id',id);load();}};
+window.reply=async id=>{
+  const message=document.getElementById('reply-'+id).value.trim();
+  if(!message)return alert('Write reply first');
+  await db.from('replies').insert({review_id:id,message});
+  load();
+};
+
+async function check(){
+  const {data}=await db.auth.getSession();
+  const loggedIn=!!data.session;
+  document.getElementById('loginForm').style.display=loggedIn?'none':'block';
+  document.getElementById('panel').style.display=loggedIn?'block':'none';
+  if(loggedIn)load();
+}
+document.getElementById('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const {error}=await db.auth.signInWithPassword({
+    email:document.getElementById('email').value.trim(),
+    password:document.getElementById('password').value
+  });
+  document.getElementById('loginMsg').textContent=error?error.message:'';
+  check();
+});
+document.getElementById('logout').onclick=async()=>{await db.auth.signOut();check();};
+check();
+</script>
+</body>
+</html>

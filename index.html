@@ -4,28 +4,27 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dominion Essence Fragrance | Wholesale Perfumes Mowe</title>
-<style>*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
-
-
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#0a0a0a;color:#fff;padding-bottom:60px}
 .hero{padding:70px 20px;text-align:center;background:linear-gradient(#000c,#000c),url('https://images.unsplash.com/photo-1541643600914-78b084683601?w=1200') center/cover}
-.hero{padding:70px 20px;text-align:center;background:linear-gradient(rgba(0,0,0,.65),rgba(0,0,0,.65)),url('bg.jpg');background-size:cover;background-position:center}
+.hero h1{font-size:42px;color:#d4af37;line-height:1.1}
 .hero p{margin:18px 0;font-size:18px}
 .btn{display:inline-block;background:#d4af37;color:#000;padding:15px 28px;border-radius:30px;text-decoration:none;font-weight:bold}
 section{padding:45px 20px;text-align:center}
 h2{color:#d4af37;margin-bottom:20px;font-size:30px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.card img{width:100%;height:220px;object-fit:cover;border-radius:10px;display:block}
-  .card{background:#181818;border:1px solid #d4af3755;padding:25px 10px;border-radius:16px;font-weight:bold}
+.card{background:#181818;border:1px solid #d4af3755;padding:25px 10px;border-radius:16px;font-weight:bold}
 .card a{color:#fff;text-decoration:none}
 .wa{position:fixed;right:18px;bottom:70px;background:#25d366;color:#fff;padding:15px 20px;border-radius:30px;text-decoration:none;font-weight:bold;z-index:1000}
 footer{position:fixed;left:0;bottom:0;width:100%;padding:15px;text-align:center;background:#111;color:#d4af37;font-weight:bold;z-index:999}
-body{background:#000;color:#fff}</style>
+</style>
 </head>
 <body>
 
 <div class="hero">
 <h1>DOMINION<br>ESSENCE</h1>
-<p>Wholesale Fragrance Plug 🔥<br>All Kinds of Perfumes • Body Sprays • Body Mists • Oils • Luxury Designer Perfumes • Regular Perfumes • Antiperspirants</p>
+<p>Wholesale Fragrance Plug 🔥<br>Oil • Arabian • Designer • Body Sprays</p>
 <a class="btn" href="https://wa.me/2347016420104?text=Hello%20Dominion%20Essence,%20I%20want%20wholesale%20perfume%20prices">DM For Wholesale Prices</a>
 </div>
 
@@ -43,16 +42,78 @@ body{background:#000;color:#fff}</style>
 <h2>Why Resellers Choose Us</h2>
 <p>✅ Stock dey ground for our shops<br><br>✅ Wholesale prices for resellers<br><br>✅ All types of perfumes available<br><br>✅ Nationwide delivery 🚚</p>
 </section>
-<h2>New Arrivals</h2><div class="grid"><div class="card"><img src="confession.jpg"></div><div class="card"><img src="london.jpg"></div><div class="card"><img src="jade.jpg"></div></div><h2>Our Collection</h2><div class="grid"><div class="card"><img src="dukhan.jpg"></div><div class="card"><img src="eclaire.jpg"></div><div class="card"><img src="victoria.jpg"></div><div class="card"><img src="khamrah.jpg"></div><div class="card"><img src="sugar.jpg"></div></div>
+
 <section>
 <h2>Visit Our Shops</h2>
-No. 47 Isijola Ave, Lotto Road, beside Famobis,<br>Mowe, Ogun State
+<p>Mowe, Obafemi Owode,<br>Ogun State</p><br>
 <a class="btn" href="https://wa.me/2347016420104">Chat Us On WhatsApp</a>
 </section>
-  
+<section id="reviews" style="max-width:800px;margin:60px auto;padding:20px;font-family:Arial,sans-serif">
+  <h2 style="text-align:center">Customer Reviews</h2>
+  <p style="text-align:center">Share your experience with Dominion Essence Fragrance</p>
+
+  <form id="reviewForm" style="display:grid;gap:12px;margin:25px 0">
+    <input id="rName" placeholder="Your name" required style="padding:12px">
+    <textarea id="rComment" placeholder="Write your review" required style="padding:12px;min-height:90px"></textarea>
+    <label>Upload your picture <input id="rImage" type="file" accept="image/*" required></label>
+    <button id="rBtn" style="padding:13px;background:#111;color:#d4af37;border:0;cursor:pointer">Submit Review</button>
+    <p id="rMsg"></p>
+  </form>
+
+  <div id="reviewList" style="display:grid;gap:18px"></div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const supabaseClient = supabase.createClient(
+  'https://crycvdmpoqxfozwemmye.supabase.co',
+  'sb_publishable_QagyzYIfZ3l8GB4-f5iyww_gHCb95Wc'
+);
+const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+async function loadReviews(){
+  const {data,error} = await supabaseClient
+    .from('reviews')
+    .select('*, replies(*)')
+    .eq('status','approved')
+    .order('created_at',{ascending:false});
+  const box = document.getElementById('reviewList');
+  if(error){ box.innerHTML = '<p>Could not load reviews.</p>'; return; }
+  if(!data.length){ box.innerHTML = '<p style="text-align:center">No reviews yet. Be the first.</p>'; return; }
+  box.innerHTML = data.map(r => `
+    <article style="border:1px solid #ddd;border-radius:14px;padding:16px">
+      <div style="display:flex;gap:14px;align-items:center">
+        <img src="${esc(r.image_url)}" style="width:64px;height:64px;object-fit:cover;border-radius:50%">
+        <strong>${esc(r.name)}</strong>
+      </div>
+      <p>${esc(r.comment)}</p>
+      ${(r.replies||[]).map(x=>`<p style="background:#f7f2df;color:#111;padding:10px;border-radius:10px"><strong>Dominion Essence:</strong> ${esc(x.message)}</p>`).join('')}
+    </article>`).join('');
+}
+
+document.getElementById('reviewForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn=document.getElementById('rBtn'), msg=document.getElementById('rMsg');
+  const file=document.getElementById('rImage').files[0];
+  btn.disabled=true; btn.textContent='Submitting...';
+  const path = Date.now() + '-' + file.name.replace(/[^a-zA-Z0-9.]/g,'_');
+  const up = await supabaseClient.storage.from('review-pictures').upload(path,file);
+  if(up.error){ msg.textContent='Picture upload failed: '+up.error.message; btn.disabled=false; btn.textContent='Submit Review'; return; }
+  const imageUrl = supabaseClient.storage.from('review-pictures').getPublicUrl(path).data.publicUrl;
+  const ins = await supabaseClient.from('reviews').insert({
+    name:document.getElementById('rName').value.trim(),
+    comment:document.getElementById('rComment').value.trim(),
+    image_url:imageUrl,
+    status:'pending'
+  });
+  if(ins.error){ msg.textContent='Failed: '+ins.error.message; }
+  else { msg.textContent='Thank you. Your review is waiting for approval.'; e.target.reset(); }
+  btn.disabled=false; btn.textContent='Submit Review';
+});
+loadReviews();
+</script>
 <footer>Dominion Essence Fragrance © 2026<br>Website designed by Bazhuka</footer>
-<br><br><br>
-  <a class="wa" href="https://wa.me/2347016420104">WhatsApp</a>
+<a class="wa" href="https://wa.me/2347016420104">WhatsApp</a>
 
 </body>
 </html>
